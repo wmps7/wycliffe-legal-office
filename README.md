@@ -1,9 +1,9 @@
-# Wycliffe Legal Office
+# Wycliffe Legal Tech | Integrated Legal Suite
 
-Independent legal practice workspace by Wycliffe Alpha Mponda. Client and matter registers, court calendars, verified deadline tracking, evidence, documents, contracts, corporate records, compliance, land, employment and probate registers, billing, citation formatting and legal research links.
+An independent local-browser practice management workspace by Wycliffe Alpha Mponda. A central client record links matters to ContractLab, LitigationLab, land and due diligence, corporate compliance, employment, probate, research, evidence, documents, billing and tasks. ContractLab includes original drafting prompts, clause selection, keyword review, paragraph comparison, DOCX/TXT import and editable Word exports.
 
-Open: https://wmps7.github.io/wycliffe-legal-office/
+[Launch Wycliffe Legal Tech](https://wmps7.github.io/wycliffe-legal-office/)
 
-Records start in a temporary browser session. Persistent storage is optional and encrypted locally with PBKDF2-SHA256 and AES-GCM. Encrypted backups require the original passphrase. Small document attachments are supported; larger files should be held in a separate secure system. No real client data is embedded in the source. This is a single-device prototype, not an audited multi-user law firm platform. Verify legal sources and dates before reliance. No automatic statutory deadlines or legal advice are generated.
+The Overview dashboard shows the operator's pending work, recent activity, unfinished form drafts and resume position. Vault unlock returns to the Overview. Local operator names are self-reported, not verified identities. Activity history is not an immutable audit trail.
 
-Official research links include the Judiciary e-services portal, Judiciary e-Maktaba and BRELA Online Services.
+Records start in a temporary session. Optional local encryption uses PBKDF2-SHA256 and AES-GCM. Encrypted backups require the original passphrase. Existing Legal Office vaults migrate to the new schema. This is a single-device prototype, not a security-audited multi-user cloud system. No client data is embedded in the source. Verify legal sources, procedural dates, legal requirements and drafts before reliance.
