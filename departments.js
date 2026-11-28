@@ -13,8 +13,8 @@ function drawGroups(){for(const head of $('nav').querySelectorAll('.department-h
 const priorDeptGo=go;go=function(k){let g=schemas[k]?.group||special[k]?.[2];if(departments.some(x=>x[0]===g)&&k!=='intelligence')openDepartment=g;priorDeptGo(k)};
 const priorDeptRender=render;
 let intelligenceHost=null;
-render=function(){if(current!=='intelligence'){if(intelligenceHost)intelligenceHost.hidden=true;priorDeptRender();return}
-renderNav();$('vaultBadge').textContent=key?'Encrypted vault unlocked':isLocked()?'Vault locked':'Temporary session';addMaterialIcon($('vaultBadge'),'clock');$('pageTitle').textContent=special.intelligence[0];$('pageDesc').textContent=special.intelligence[1];$('primaryAction').hidden=true;$('content').replaceChildren();if(!intelligenceHost){intelligenceHost=el('section',undefined,'panel intelligence-panel');let note=el('div','Integrated research service. Existing Legal Intelligence sign-in and research records remain separate from the local legal office vault.','intelligence-intro');let frame=el('iframe',undefined,'intelligence-frame');frame.title='Wycliffe Legal Intelligence research workspace';frame.src='https://wmps7.github.io/wycliffe-legal-intelligence/';intelligenceHost.append(note,frame);$('content').after(intelligenceHost)}intelligenceHost.hidden=false};
+// Legal Intelligence is implemented by intelligence-native.js, never an iframe.
+render=function(){priorDeptRender()};
 const priorResources=renderResources;renderResources=function(c){priorResources(c);for(const a of c.querySelectorAll('a[href*="wycliffe-legal-intelligence"]')){a.removeAttribute('target');a.href='#intelligence';a.onclick=e=>{e.preventDefault();go('intelligence')}}};
 document.querySelector('.asidefoot a[href*="wycliffe-legal-intelligence"]').remove();
 render();
