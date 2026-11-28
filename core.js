@@ -19,7 +19,7 @@ const schemas={
 };
 // Integrated specialist records share the same matter and client IDs.
 const linkedContract=()=>field('contract','Related contract','contract');
-schemas.contracts.fields.splice(2,0,choice('type','Agreement type',['Commercial services agreement','Supply and purchase agreement','Employment agreement','Commercial lease','Loan agreement','Construction works agreement','Confidentiality agreement','Consultancy agreement','Share purchase agreement','Partnership agreement','Distribution agreement','Settlement agreement']),field('text','Contract text','textarea'),field('law','Verified governing law'),field('notice','Verified notice date','date'));
+schemas.contracts.fields.splice(2,0,choice('type','Agreement type',['Commercial services agreement','Supply and purchase agreement','Employment agreement','Commercial lease','Loan agreement','Construction works agreement','Confidentiality agreement','Consultancy agreement','Share purchase agreement','Partnership agreement','Distribution agreement','Settlement agreement','Land sale agreement','Mortgage or security agreement']),field('text','Contract text','textarea'),field('law','Verified governing law'),field('notice','Verified notice date','date'));
 schemas.contracts.fields.find(f=>f.key==='status').values=['Draft','Internal review','Negotiation','Awaiting approval','Executed','Expired','Terminated'];
 schemas.contracts.group='Contracts';
 Object.assign(schemas,{
