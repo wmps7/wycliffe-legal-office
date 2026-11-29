@@ -54,3 +54,28 @@ const previousMatter=showMatter;showMatter=function(m,...args){previousMatter(m,
 const previousClient=showClient;showClient=function(r){previousClient(r);let content=$('content'),p=panel('Client instructions'),matters=state.matters.filter(m=>m.client===r.id);p.classList.add('client-workflow');p.append(el('p','Start with what the client wants. Each instruction opens its own connected service workflow.'),btn('Start new client instruction',()=>intake(r),'primary'));for(let m of matters){let row=el('div',undefined,'client-instruction');row.append(el('strong',m.name),el('p',m.clientWants||'Client outcome not yet recorded'),el('small',(m.category||'Unclassified')+' · '+(m.scopeAgreed||'Scope not yet agreed')),btn('Continue service workflow',()=>showMatter(m)));p.append(row)}content.prepend(p)};
 render();
 })();
+
+/* Focused workspace search. No directory of tools is displayed before typing. */
+(()=>{
+const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function distance(a,b){let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let row=[i];for(let j=1;j<=b.length;j++)row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=row}return prev[b.length]}
+function rank(q,name,detail){let n=norm(name),d=norm(detail),tokens=q.split(' ');if(n===q)return 100;if(n.startsWith(q))return 90;if(n.includes(q))return 80;if(tokens.every(t=>n.includes(t)))return 75;if(d.includes(q))return 60;if(tokens.every(t=>(n+' '+d).includes(t)))return 50;let words=n.split(' ');if(q.length>=3&&tokens.every(t=>words.some(w=>w.startsWith(t)||t.length>=4&&Math.abs(w.length-t.length)<=1&&distance(w,t)<=1)))return 40;return 0}
+let cursor=-1,buttons=[];
+sd.classList.add('focused-workspace-search');sd.setAttribute('aria-label','Search workspace');
+sh.querySelector('h2').textContent='Search workspace';
+let navLabel=$('searchNav').querySelector('.nav-label');if(navLabel)navLabel.textContent='Search';$('searchNav').title='Search clients, matters and tools';$('searchNav').setAttribute('aria-label','Search workspace');
+si.placeholder='Search names, matters, documents or tools';si.setAttribute('aria-label','Search workspace');si.type='search';si.autocomplete='off';si.spellcheck=false;
+let status=el('p','','workspace-search-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');si.after(status);
+const actions=[['Deadline calculator',()=>go('dateCalculator')],['Citation extractor',()=>citationExtractor()],['Conflict check',()=>go('conflicts')],['Vault manager',()=>openVault()],['New client',()=>openRecord('clients')],['New matter',()=>openRecord('matters')],['Export encrypted backup',()=>{openVault();$('vaultBackup').focus()}],['Lock vault',()=>lockWorkspace()],['Operator profile',()=>operatorSettings()]];
+function results(){let q=norm(si.value);sr.replaceChildren();buttons=[];cursor=-1;if(!q){status.textContent='';sr.hidden=true;return}let hits=[];function add(name,detail,icon,action,extra=''){let score=rank(q,name,[detail,extra].join(' '));if(score)hits.push({name,detail,icon,action,score})}
+for(let [k,s] of Object.entries(schemas))add(s.title,'Tool',iconFor(k,s.group),()=>go(k));
+for(let [k,s] of Object.entries(special))add(s[0],'Tool',iconFor(k,s[2]),()=>go(k));
+for(let [name,fn] of actions)add(name,'Action','search',fn);
+if(!isLocked())for(let [k,s] of Object.entries(schemas))for(let r of state[k]){let name=r.name||r.reference||s.title;let client=state.clients.find(c=>c.id===(r.client||state.matters.find(m=>m.id===r.matter)?.client));let matter=state.matters.find(m=>m.id===r.matter);let info=[s.title,r.reference,client?.name,matter?.name].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');let extra=s.fields.filter(f=>!['file'].includes(f.type)&&!['servicePlan','notes','text'].includes(f.key)).map(f=>value(k,r,f.key)).join(' ');add(name,info,iconFor(k,s.group),()=>{if(k==='clients')showClient(r);else if(k==='matters')showMatter(r);else{go(k);openRecord(k,r.id)}},extra)}
+hits.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));let dedup=new Set;hits=hits.filter(h=>{let key=h.name+'|'+h.detail;if(dedup.has(key)&&h.detail==='Tool')return false;dedup.add(key);return true});let shown=hits.slice(0,15);sr.hidden=!shown.length;status.textContent=shown.length?(hits.length>shown.length?'Top '+shown.length+' of '+hits.length+' matches':shown.length+' matching result'+(shown.length===1?'':'s')):isLocked()?'No matching tools. Unlock your vault to search records.':'No matching results. Try another name or keyword.';
+for(let hit of shown){let b=btn('',()=>{sd.close();hit.action()});b.className='workspace-search-result';let icon=uiIcon(hit.icon),text=el('span',undefined,'workspace-search-text');text.append(el('strong',hit.name),el('small',hit.detail));b.append(icon,text,el('span','›','workspace-search-chevron'));sr.append(b);buttons.push(b)}}
+function open(){if(sd.open)return;si.value='';results();sd.showModal();si.focus()}
+findTools=results;openToolSearch=open;si.oninput=results;$('searchNav').onclick=open;
+si.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!buttons.length)return;e.preventDefault();cursor=(cursor+(e.key==='ArrowDown'?1:buttons.length-1))%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('keyboard-match',i===cursor));buttons[cursor].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&buttons.length){e.preventDefault();buttons[Math.max(0,cursor)].click()}});
+sd.addEventListener('close',()=>{si.value='';sr.replaceChildren();status.textContent='';sr.hidden=true});results();
+})();
